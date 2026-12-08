@@ -1,15 +1,31 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Toolbox</title>
-    <link rel="stylesheet" href="./src/style.css">
-    <script type="module" src="./src/main.js"></script>
   </head>
   <body>
-    <main>
+    <header class="topbar">
       <h1>My Toolbox</h1>
+      <button id="theme-button" type="button">Dark mode</button>
+    </header>
+
+    <main id="app">
+      <section id="home">
+        <label for="search">Search tools</label>
+        <input id="search" type="search" placeholder="Type a tool name, e.g. PDF" />
+        <div id="tool-list" class="grid"></div>
+        <p id="no-result" hidden>No tool found.</p>
+      </section>
+
+      <section id="panel" hidden>
+        <button id="back-button" type="button">← All tools</button>
+        <h2 id="panel-title" tabindex="-1"></h2>
+        <p id="panel-text"></p>
+      </section>
     </main>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
