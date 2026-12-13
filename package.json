@@ -16,6 +16,8 @@
     "esbuild": "npm:esbuild-wasm@^0.27.0"
   },
   "dependencies": {
-    "pdf-lib": "^1.17.1"
+    "lucide": "^1.89.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4"
   }
 }

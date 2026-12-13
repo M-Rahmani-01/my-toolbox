@@ -4,28 +4,58 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Toolbox</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
   </head>
   <body>
+    <div class="tabbar">
+      <div id="tabs"></div>
+      <span class="pill"><span data-icon="Lock"></span> Local Secure Mode</span>
+    </div>
+
     <header class="topbar">
-      <h1>My Toolbox</h1>
-      <button id="theme-button" type="button">Dark mode</button>
+      <button id="menu-button" class="icon-button menu" type="button" aria-label="Show tools"><span data-icon="Menu"></span></button>
+      <div class="brand">
+        <img class="logo-image" src="/images/logo.png" alt="My Toolbox logo" />
+        <div><strong>My Toolbox</strong><small class="tag">PRO / LOCAL</small></div>
+      </div>
+      <div class="searchbox">
+        <span data-icon="Search"></span>
+        <input id="search" type="search" placeholder="Search tools... (Ctrl + K)" aria-label="Search tools" />
+      </div>
+      <div class="bell">
+        <button id="bell-button" class="icon-button" type="button" aria-label="Notifications" aria-expanded="false"><span data-icon="Bell"></span></button>
+        <b id="badge" hidden></b>
+        <div id="notices" class="dropdown" hidden></div>
+      </div>
+      <button class="icon-button" type="button" data-theme-toggle aria-label="Change theme"><span data-icon="Settings"></span></button>
+      <button class="icon-button" type="button" data-message="Pick a tool from the left. Each one opens in its own tab." aria-label="Help"><span data-icon="CircleHelp"></span></button>
+      <div class="profile">
+        <span class="avatar">MR</span>
+        <div><strong>Mohammad Rahmani</strong><small>Developer Workspace</small></div>
+        <span data-icon="ChevronDown"></span>
+      </div>
     </header>
 
-    <main id="app">
-      <section id="home">
-        <label for="search">Search tools</label>
-        <input id="search" type="search" placeholder="Type a tool name, e.g. PDF" />
-        <div id="tool-list" class="grid"></div>
-        <p id="no-result" hidden>No tool found.</p>
-      </section>
+    <div class="layout">
+      <aside id="sidebar">
+        <div class="searchbox">
+          <span data-icon="Search"></span>
+          <input id="filter" type="search" placeholder="Quick filter tools..." aria-label="Filter tools" />
+        </div>
+        <nav id="nav" aria-label="Tools"></nav>
+        <div class="privacy">
+          <span class="privacy-icon" data-icon="Lock"></span>
+          <div><strong>On-device processing</strong><small>Translation will need internet</small></div>
+        </div>
+        <div class="footer">
+          <button class="icon-button" type="button" data-theme-toggle><span data-icon="SunMoon"></span> Theme</button>
+          <button class="icon-button" type="button" data-message="Pick a tool from the left. Each one opens in its own tab."><span data-icon="CircleHelp"></span> Help</button>
+        </div>
+      </aside>
+      <main id="main"></main>
+    </div>
 
-      <section id="panel" hidden>
-        <button id="back-button" type="button">← All tools</button>
-        <h2 id="panel-title" tabindex="-1"></h2>
-        <p id="panel-text"></p>
-      </section>
-    </main>
-
+    <div id="toast" role="status" hidden></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
