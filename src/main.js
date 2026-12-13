@@ -8,6 +8,10 @@ import { createUnitConverter } from './tools/units.js';
 import { icon, placeIcons } from './icons.js';
 import { createQrGenerator } from './tools/qr.js';
 import { createFinanceTools } from './tools/finance.js';
+import { createDateTools } from './tools/dates.js';
+import { createPasswordGenerator } from './tools/password.js';
+import { createWordCounter } from './tools/counter.js';
+import { createPassportPhoto } from './tools/passport.js';
 
 const $ = (selector) => document.querySelector(selector);
 const main = $('#main');
@@ -91,8 +95,13 @@ function createView(id) {
     createImageTools(workspace);
     }  else if (id === 'finance') {
     createFinanceTools(workspace);
-    
-     } else if (id === 'qr') {
+    } else if (id === 'passport') {
+    createPassportPhoto(workspace, view.querySelector('.actions'), toast);} else if (id === 'password') {
+    createPasswordGenerator(workspace, toast);
+    } else if (id === 'counter') {
+    createWordCounter(workspace, view.querySelector('.actions'), toast);} else if (id === 'dates') {
+    createDateTools(workspace);
+    }else if (id === 'qr') {
     createQrGenerator(workspace, view.querySelector('.actions'), toast);
     }else {
     const layout = layouts[id];

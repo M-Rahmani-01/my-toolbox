@@ -364,3 +364,30 @@ main { background-position: center; background-size: cover; }
 .finance table { width: 100%; border-collapse: collapse; margin-top: 4px; }
 .finance td { padding: 8px 6px; border-bottom: 1px solid var(--border); }
 .finance td:last-child { text-align: right; }
+
+
+/* Date and age */
+.finance.dates input[type="date"] { color-scheme: dark; }
+:root[data-theme="light"] .finance.dates input[type="date"] { color-scheme: light; }
+
+
+/* Password generator and word counter */
+.board.single:has(.passgen) { display: block; }
+.passgen { max-width: 640px; }
+.passgen .password { display: block; padding: 20px; border-radius: 10px; border: 1px solid var(--accent); background: var(--soft); font: 600 22px/1.4 ui-monospace, Consolas, monospace; text-align: center; overflow-wrap: anywhere; min-height: 64px; }
+.passgen .meter { height: 8px; border-radius: 8px; background: var(--border); margin: 14px 0 6px; overflow: hidden; }
+.passgen .meter span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.passgen .row { display: flex; gap: 10px; margin-top: 10px; }
+.passgen .row button { flex: 1; }
+.settings .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+.board.single:has(.source) { display: block; }
+.source { width: 100%; min-height: 320px; padding: 16px; resize: vertical; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: inherit; font: inherit; line-height: 1.6; }
+.stats td:last-child { font-weight: 600; }
+
+
+/* Passport photo */
+.pp-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.pp-canvas { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; touch-action: none; }
+.settings .primary.second { margin-top: 10px; background: transparent; color: var(--accent); }
+.settings input[type="color"] { width: 100%; height: 40px; padding: 3px; cursor: pointer; }
+.settings .field input[type="range"] { padding: 0; height: 24px; border: 0; background: transparent; }
