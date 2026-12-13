@@ -7,6 +7,7 @@ import { createImageTools } from './tools/image.js';
 import { createUnitConverter } from './tools/units.js';
 import { icon, placeIcons } from './icons.js';
 import { createQrGenerator } from './tools/qr.js';
+import { createFinanceTools } from './tools/finance.js';
 
 const $ = (selector) => document.querySelector(selector);
 const main = $('#main');
@@ -88,7 +89,10 @@ function createView(id) {
     createUnitConverter(workspace);
       } else if (id === 'images') {
     createImageTools(workspace);
-    }   else if (id === 'qr') {
+    }  else if (id === 'finance') {
+    createFinanceTools(workspace);
+    
+     } else if (id === 'qr') {
     createQrGenerator(workspace, view.querySelector('.actions'), toast);
     }else {
     const layout = layouts[id];

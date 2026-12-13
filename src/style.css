@@ -354,3 +354,13 @@ main { background-position: center; background-size: cover; }
 .qr-preview canvas { max-width: 100%; border-radius: 8px; background: #fff; }
 .qr-note { text-align: center; }
 @media (max-width: 760px) { .board.single:has(.qr-form) { grid-template-columns: minmax(0, 1fr); } }
+
+/* Finance tools */
+.board.single:has(.finance) { display: block; }
+.finance { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); max-width: 640px; }
+.finance section { display: grid; gap: 12px; }
+.finance input, .finance select { width: 100%; }
+.finance .result { display: block; padding: 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--soft); font-size: 20px; text-align: center; overflow-wrap: anywhere; }
+.finance table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.finance td { padding: 8px 6px; border-bottom: 1px solid var(--border); }
+.finance td:last-child { text-align: right; }
