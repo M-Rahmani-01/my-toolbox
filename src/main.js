@@ -12,6 +12,7 @@ import { createDateTools } from './tools/dates.js';
 import { createPasswordGenerator } from './tools/password.js';
 import { createWordCounter } from './tools/counter.js';
 import { createPassportPhoto } from './tools/passport.js';
+import { createBackgroundRemover } from './tools/background.js';
 
 const $ = (selector) => document.querySelector(selector);
 const main = $('#main');
@@ -95,7 +96,9 @@ function createView(id) {
     createImageTools(workspace);
     }  else if (id === 'finance') {
     createFinanceTools(workspace);
-    } else if (id === 'passport') {
+     } else if (id === 'background') {
+    createBackgroundRemover(workspace, view.querySelector('.actions'), toast);
+   } else if (id === 'passport') {
     createPassportPhoto(workspace, view.querySelector('.actions'), toast);} else if (id === 'password') {
     createPasswordGenerator(workspace, toast);
     } else if (id === 'counter') {

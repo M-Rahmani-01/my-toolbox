@@ -409,3 +409,19 @@ main { background-position: center; background-size: cover; }
 .pg small { color: var(--muted); }
 .pageview .stage { max-height: 75vh; overflow: auto; text-align: center; }
 .pageview canvas { max-width: 100%; height: auto; }
+
+
+/* Background remover */
+.bg-stage { display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.bg-status { display: flex; flex-direction: column; gap: 8px; color: var(--muted); min-height: 24px; }
+.bg-status progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.bg-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.bg-pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.bg-pair figcaption { color: var(--muted); }
+.bg-pair canvas { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+.checker { background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 16px 16px; }
+
+.brushrow { display: flex; gap: 8px; margin-bottom: 14px; }
+.brushrow button { flex: 1; }
+.bg-pair:has(.bg-orig[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.bg-pair canvas { touch-action: none; }

@@ -52,8 +52,7 @@ export function createPasswordGenerator(container, toast) {
     </div>
     <aside class="settings">
       <h2>Settings</h2>
-      <label class="field">Length: <b class="lenText">16</b><input class="length" type="range" min="8" max="64" value="16" /></label>
-      <label class="toggle">Lowercase (a-z)<input data-set="lower" type="checkbox" checked /></label>
+      <label class="field"><span>Length: <b class="lenText">16</b></span><input class="length" type="range" min="8" max="64" value="16" /></label>      <label class="toggle">Lowercase (a-z)<input data-set="lower" type="checkbox" checked /></label>
       <label class="toggle">Uppercase (A-Z)<input data-set="upper" type="checkbox" checked /></label>
       <label class="toggle">Numbers (0-9)<input data-set="digits" type="checkbox" checked /></label>
       <label class="toggle">Symbols (!@#$)<input data-set="symbols" type="checkbox" checked /></label>
