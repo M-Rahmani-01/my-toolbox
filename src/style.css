@@ -425,3 +425,16 @@ main { background-position: center; background-size: cover; }
 .brushrow button { flex: 1; }
 .bg-pair:has(.bg-orig[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .bg-pair canvas { touch-action: none; }
+
+
+/* OCR scanner */
+.ocr-stage { display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.ocr-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; align-items: start; }
+.ocr-pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.ocr-pair figcaption { color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ocr-preview { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+.ocr-out { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ocr-result { width: 100%; min-height: 340px; padding: 14px; resize: vertical; border-radius: 10px; border: 1px solid var(--border); background: var(--bg, transparent); color: inherit; font: inherit; line-height: 1.6; }
+.langs { margin: 0 0 14px; padding: 0; border: 0; }
+.langs legend { margin-bottom: 8px; color: var(--muted); padding: 0; }
+@media (max-width: 760px) { .ocr-pair { grid-template-columns: minmax(0, 1fr); } }

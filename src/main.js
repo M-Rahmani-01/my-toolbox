@@ -13,7 +13,7 @@ import { createPasswordGenerator } from './tools/password.js';
 import { createWordCounter } from './tools/counter.js';
 import { createPassportPhoto } from './tools/passport.js';
 import { createBackgroundRemover } from './tools/background.js';
-
+import { createOcrScanner } from './tools/ocr.js';
 const $ = (selector) => document.querySelector(selector);
 const main = $('#main');
 const sidebar = $('#sidebar');
@@ -96,9 +96,10 @@ function createView(id) {
     createImageTools(workspace);
     }  else if (id === 'finance') {
     createFinanceTools(workspace);
-     } else if (id === 'background') {
+    } else if (id === 'ocr') {
+    createOcrScanner(workspace, view.querySelector('.actions'), toast);} else if (id === 'background') {
     createBackgroundRemover(workspace, view.querySelector('.actions'), toast);
-   } else if (id === 'passport') {
+    } else if (id === 'passport') {
     createPassportPhoto(workspace, view.querySelector('.actions'), toast);} else if (id === 'password') {
     createPasswordGenerator(workspace, toast);
     } else if (id === 'counter') {
