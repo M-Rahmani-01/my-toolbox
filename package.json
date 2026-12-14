@@ -18,6 +18,7 @@
   "dependencies": {
     "lucide": "^1.89.0",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4"
   }
 }

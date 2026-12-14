@@ -391,3 +391,21 @@ main { background-position: center; background-size: cover; }
 .settings .primary.second { margin-top: 10px; background: transparent; color: var(--accent); }
 .settings input[type="color"] { width: 100%; height: 40px; padding: 3px; cursor: pointer; }
 .settings .field input[type="range"] { padding: 0; height: 24px; border: 0; background: transparent; }
+
+
+/* PDF page previews */
+.file.pdf { grid-column: 1 / -1; cursor: default; }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 14px; max-height: 440px; overflow: auto; }
+.pg { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border: 1px solid var(--border); border-radius: 10px; cursor: grab; }
+.pg.gone { opacity: 0.45; }
+.pg.gone .pgbox { outline: 2px dashed #f87171; }
+.pgbox { display: flex; align-items: center; justify-content: center; width: 108px; height: 148px; overflow: hidden; border-radius: 4px; background: #fff; cursor: zoom-in; }
+.pgbox img { display: block; flex: none; }
+.pgnum { color: #475569; font-size: 24px; }
+.pgtools { display: flex; gap: 0; }
+.pgtools button { padding: 4px 5px; border: 0; background: none; color: var(--muted); }
+.pgtools button:hover { color: var(--text); }
+.pgtools svg { width: 16px; height: 16px; }
+.pg small { color: var(--muted); }
+.pageview .stage { max-height: 75vh; overflow: auto; text-align: center; }
+.pageview canvas { max-width: 100%; height: auto; }
