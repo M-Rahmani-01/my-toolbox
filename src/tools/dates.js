@@ -28,6 +28,28 @@ export function addToDate(p, years, months, days, sign) {
   return iso(Date.UTC(y, m - 1, d) + sign * days * DAY);
 }
 
+// Weekend is a list of weekday numbers (0 = Sunday ... 6 = Saturday)
+export function workingDays(a, b, weekend = [0, 6]) {
+  let count = 0;
+  let off = 0;
+  for (let t = toUtc(a); t <= toUtc(b); t += DAY) {
+    if (weekend.includes(new Date(t).getUTCDay())) off++;
+    else count++;
+  }
+  return { working: count, weekend: off, total: count + off };
+}
+
+// Moves forward (or back, when days is negative) by a number of working days. The start day itself is not counted.
+export function addWorkingDays(p, days, weekend = [0, 6]) {
+  let t = toUtc(p);
+  const step = days < 0 ? -1 : 1;
+  for (let left = Math.abs(days); left > 0; ) {
+    t += step * DAY;
+    if (!weekend.includes(new Date(t).getUTCDay())) left--;
+  }
+  return iso(t);
+}
+
 export function nextBirthday(dob, today) {
   let y = today.y;
   const make = (year) => ({ y: year, m: dob.m, d: dob.m === 2 && dob.d === 29 && daysIn(year, 2) === 28 ? 28 : dob.d });
@@ -59,6 +81,20 @@ export function createDateTools(container) {
           <output class="result" aria-live="polite"></output>
           <table class="all"></table>
         </section>
+        <section data-mode="Working days" hidden>
+          <label class="field">From date<input class="wfrom" type="date" /></label>
+          <label class="field">To date<input class="wto" type="date" /></label>
+          <label class="field">Days off<select class="wweek"><option value="0,6">Saturday and Sunday</option><option value="0">Sunday only</option></select></label>
+          <label class="field">Holidays in between (optional)<input class="wholi" type="number" min="0" step="1" value="0" /></label>
+          <output class="result" aria-live="polite"></output>
+          <table class="all"></table>
+        </section>
+        <section data-mode="Add working days" hidden>
+          <label class="field">Start date<input class="astart" type="date" /></label>
+          <label class="field">Working days to add<input class="adays" type="number" step="1" value="10" /></label>
+          <label class="field">Days off<select class="aweek"><option value="0,6">Saturday and Sunday</option><option value="0">Sunday only</option></select></label>
+          <output class="result" aria-live="polite"></output>
+        </section>
         <section data-mode="Add or subtract" hidden>
           <label class="field">Start date<input class="start" type="date" /></label>
           <label class="field">Action<select class="sign"><option value="1">Add</option><option value="-1">Subtract</option></select></label>
@@ -71,7 +107,7 @@ export function createDateTools(container) {
     </div>
     <aside class="settings">
       <h2>Settings</h2>
-      <label class="field">Calculator<select class="mode"><option>Age calculator</option><option>Date difference</option><option>Add or subtract</option></select></label>
+      <label class="field">Calculator<select class="mode"><option>Age calculator</option><option>Date difference</option><option>Add or subtract</option><option>Working days</option><option>Add working days</option></select></label>
       <p class="muted">Results update as you pick dates. Nothing is uploaded.</p>
     </aside>`;
 
@@ -91,10 +127,13 @@ export function createDateTools(container) {
   $('.asOn').value = todayText();
   $('.to').value = todayText();
   $('.start').value = todayText();
+  $('.wfrom').value = todayText();
+  $('.wto').value = todayText();
+  $('.astart').value = todayText();
 
   function update() {
     const mode = $('.mode').value;
-    ['Age calculator', 'Date difference', 'Add or subtract'].forEach((m) => (section(m).hidden = m !== mode));
+    ['Age calculator', 'Date difference', 'Add or subtract', 'Working days', 'Add working days'].forEach((m) => (section(m).hidden = m !== mode));
 
     if (mode === 'Age calculator') {
       const dob = parse($('.dob').value);
@@ -122,6 +161,26 @@ export function createDateTools(container) {
       const gap = difference(first, second);
       out(mode).textContent = `${plural(gap.years, 'year')}, ${plural(gap.months, 'month')}, ${plural(gap.days, 'day')}`;
       rows(mode, [['Total days', gap.total.toLocaleString('en-IN')], ['Total weeks', `${Math.floor(gap.total / 7)} weeks ${gap.total % 7} days`], ['Total months', String(gap.years * 12 + gap.months)]]);
+    }
+
+    if (mode === 'Working days') {
+      const a = parse($('.wfrom').value);
+      const b = parse($('.wto').value);
+      const holidays = Number($('.wholi').value);
+      if (!a || !b || !Number.isInteger(holidays) || holidays < 0) { out(mode).textContent = 'Pick both dates'; clearRows(mode); return; }
+      const [first, second] = toUtc(a) <= toUtc(b) ? [a, b] : [b, a];
+      const result = workingDays(first, second, $('.wweek').value.split(',').map(Number));
+      const working = Math.max(0, result.working - holidays);
+      out(mode).textContent = `${plural(working, 'working day')}`;
+      rows(mode, [['Dates counted', `${pretty(first)} to ${pretty(second)} (both included)`], ['All days', String(result.total)], ['Days off (weekends)', String(result.weekend)], ['Holidays taken off', String(holidays)], ['Working days', String(working)]]);
+    }
+
+    if (mode === 'Add working days') {
+      const start = parse($('.astart').value);
+      const days = Number($('.adays').value);
+      if (!start || !Number.isInteger(days) || Math.abs(days) > 5000) { out(mode).textContent = 'Pick a date and a whole number'; return; }
+      const result = parse(addWorkingDays(start, days, $('.aweek').value.split(',').map(Number)));
+      out(mode).textContent = `${weekday(result)}, ${pretty(result)}`;
     }
 
     if (mode === 'Add or subtract') {

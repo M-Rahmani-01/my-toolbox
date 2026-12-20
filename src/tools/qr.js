@@ -48,6 +48,7 @@ export function createQrGenerator(container, actions, toast) {
       <label class="field">Dark colour<input class="dark" type="color" value="#000000" /></label>
       <label class="field">Light colour<input class="light" type="color" value="#ffffff" /></label>
       <button type="button" class="primary" disabled>Download PNG</button>
+      <button type="button" class="primary second" data-svg disabled>Download SVG (for printing)</button>
     </aside>`;
 
   const $ = (selector) => container.querySelector(selector);
@@ -55,6 +56,7 @@ export function createQrGenerator(container, actions, toast) {
   const canvas = $('canvas');
   const note = $('.qr-note');
   const download = $('.primary');
+  const downloadSvg = $('[data-svg]');
   let ready = false;
 
   async function update() {
@@ -66,6 +68,7 @@ export function createQrGenerator(container, actions, toast) {
 
     ready = false;
     download.disabled = true;
+    downloadSvg.disabled = true;
     const context = canvas.getContext('2d');
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (!text) {
@@ -79,6 +82,7 @@ export function createQrGenerator(container, actions, toast) {
       note.textContent = weak ? 'Dark colour must be much darker than light colour, or phones cannot scan it.' : 'Ready. Test it with your phone before using it.';
       ready = !weak;
       download.disabled = weak;
+      downloadSvg.disabled = weak;
     } catch {
       note.textContent = 'Too much text for one QR code. Shorten it or lower error correction.';
     }
@@ -95,7 +99,20 @@ export function createQrGenerator(container, actions, toast) {
     toast('QR code downloaded.');
   }
 
+  // SVG stays sharp at any size, so it is the best choice for printing
+  async function saveSvg() {
+    const text = buildText($('.type').value, { ...Object.fromEntries([...new FormData(form)]), hidden: form.elements.hidden.checked });
+    const svg = await QRCode.toString(text, { type: 'svg', margin: 2, errorCorrectionLevel: $('.level').value, color: { dark: $('.dark').value, light: $('.light').value } });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    link.download = 'qr_code.svg';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    toast('QR code (SVG) downloaded.');
+  }
+
   container.addEventListener('input', update);
+  downloadSvg.addEventListener('click', () => ready && saveSvg());
   download.addEventListener('click', () => ready && save());
   actions.addEventListener('click', () => {
     form.reset();

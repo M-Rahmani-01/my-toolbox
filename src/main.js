@@ -14,6 +14,10 @@ import { createWordCounter } from './tools/counter.js';
 import { createPassportPhoto } from './tools/passport.js';
 import { createBackgroundRemover } from './tools/background.js';
 import { createOcrScanner } from './tools/ocr.js';
+import { createDocumentConverter } from './tools/converter.js';
+import { createPdfTextEditor } from './tools/pdfedit.js';
+import { createTranslator } from './tools/translator.js';
+
 const $ = (selector) => document.querySelector(selector);
 const main = $('#main');
 const sidebar = $('#sidebar');
@@ -79,7 +83,7 @@ function createView(id) {
       <div>
         <h1>${tool.name}</h1>
         <p class="muted">${tool.info}</p>
-        <span class="pill">${tool.online ? icon('Globe') + ' Will send text online' : icon('Lock') + ' Local engine'}</span>
+        <span class="pill">${tool.online ? icon('Globe') + ' May send text online' : icon('Lock') + ' Local engine'}</span>
       </div>
       <div class="actions"></div>
     </div>
@@ -92,12 +96,19 @@ function createView(id) {
     createCalculator(workspace);
   } else if (id === 'units') {
     createUnitConverter(workspace);
-      } else if (id === 'images') {
-    createImageTools(workspace);
+   } else if (id === 'images') {
+    createImageTools(workspace, view.querySelector('.actions'), toast);
     }  else if (id === 'finance') {
     createFinanceTools(workspace);
+   } else if (id === 'pdfedit') {
+  createPdfTextEditor(workspace, view.querySelector('.actions'), toast);
+   } else if (id === 'translator') {
+  createTranslator(workspace, view.querySelector('.actions'), toast);
+   } else if (id === 'converter') {
+   createDocumentConverter(workspace, view.querySelector('.actions'), toast);
     } else if (id === 'ocr') {
-    createOcrScanner(workspace, view.querySelector('.actions'), toast);} else if (id === 'background') {
+    createOcrScanner(workspace, view.querySelector('.actions'), toast);
+    } else if (id === 'background') {
     createBackgroundRemover(workspace, view.querySelector('.actions'), toast);
     } else if (id === 'passport') {
     createPassportPhoto(workspace, view.querySelector('.actions'), toast);} else if (id === 'password') {

@@ -28,6 +28,21 @@ function pictureStyle(entry, turn) {
   return `width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;transform:rotate(${turn}deg) scale(${scale.toFixed(3)})`;
 }
 
+// "1-3, 5, 8-10" becomes [0, 1, 2, 4, 7, 8, 9] (page numbers start at 1; the order you type is kept)
+export function parseRange(text, total) {
+  const list = [];
+  for (const part of text.split(',').map((t) => t.trim()).filter(Boolean)) {
+    const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part);
+    if (!match) return { error: `"${part}" is not a page number or a range like 2-5.` };
+    const a = Number(match[1]);
+    const b = match[2] ? Number(match[2]) : a;
+    if (a < 1 || b < 1 || a > total || b > total) return { error: `This PDF has ${total} page${total === 1 ? '' : 's'}. "${part}" is outside it.` };
+    if (a <= b) for (let n = a; n <= b; n++) list.push(n - 1);
+    else for (let n = a; n >= b; n--) list.push(n - 1);
+  }
+  return list.length ? { pages: list } : { error: 'Type the pages you want, for example 1-3, 5.' };
+}
+
 const keptPages = (file) => (file.pageList ? file.pageList.filter((p) => !p.deleted).length : 1);
 
 export function createPdfEditor(container, actions, toast) {
@@ -49,8 +64,16 @@ export function createPdfEditor(container, actions, toast) {
       <label class="field">Image page size
         <select class="size"><option value="a4">A4 (210 × 297 mm)</option><option value="original">Same as image</option></select>
       </label>
+      <label class="field">Pages to keep (optional)<input class="range" placeholder="For example: 1-3, 5, 8-10" /></label>
+      <label class="field">Result
+        <select class="split"><option value="one">One PDF</option><option value="each">A separate PDF for each page (ZIP)</option></select>
+      </label>
+      <label class="field">Make the file smaller
+        <select class="compress"><option value="off">No (text stays selectable)</option><option value="medium">Medium</option><option value="strong">Strong (smallest)</option></select>
+      </label>
+      <p class="muted compress-note" hidden>Smaller files turn every page into a picture. Text can no longer be selected or searched. This helps most with scanned or photo PDFs.</p>
       <p class="summary"></p>
-      <button class="primary" type="button">${icon('Zap')} Merge and Download PDF</button>
+      <button class="primary" type="button">${icon('Zap')} Create and Download PDF</button>
     </aside>
     <input type="file" accept="application/pdf,image/png,image/jpeg" multiple hidden />`;
 
@@ -277,26 +300,73 @@ export function createPdfEditor(container, actions, toast) {
     }
   }
 
-  // Put all pages into one new PDF; the originals are not changed
+  // Turns every page into a picture of a lower quality, which makes scans and photo PDFs much smaller
+  async function compressBytes(bytes, level, onPage) {
+    const pdfjs = await loadPdfjs();
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
+    const out = await PDFDocument.create();
+    const scale = (level === 'strong' ? 100 : 150) / 72;
+    const quality = level === 'strong' ? 0.5 : 0.7;
+    try {
+      for (let n = 1; n <= doc.numPages; n++) {
+        onPage?.(n, doc.numPages);
+        const page = await doc.getPage(n);
+        const size = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        await page.render({ canvas, viewport, background: '#ffffff' }).promise;
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        const picture = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+        out.addPage([size.width, size.height]).drawImage(picture, { x: 0, y: 0, width: size.width, height: size.height });
+        page.cleanup();
+      }
+    } finally {
+      doc.loadingTask?.destroy().catch(() => {});
+    }
+    return out.save();
+  }
+
+  // Put the pages into new PDFs; the originals are not changed
   async function merge() {
     mergeButton.disabled = true;
+    const label = mergeButton.innerHTML;
     try {
-      const output = await PDFDocument.create();
       const useA4 = container.querySelector('.size').value === 'a4';
+      const level = container.querySelector('.compress').value;
+      const separate = container.querySelector('.split').value === 'each';
 
+      // Every page that will be saved, in order
+      let items = [];
       for (const file of files) {
-        if (file.pageList) {
-          const kept = file.pageList.filter((p) => !p.deleted);
-          if (!kept.length) continue;
-          const source = await PDFDocument.load(file.bytes);
-          const copied = await output.copyPages(source, kept.map((p) => p.src));
-          copied.forEach((page, i) => {
-            page.setRotation(degrees((((page.getRotation().angle + file.rotation + kept[i].rotation) % 360) + 360) % 360));
-            output.addPage(page);
-          });
+        if (file.pageList) file.pageList.filter((p) => !p.deleted).forEach((entry) => items.push({ file, entry }));
+        else items.push({ file, entry: null });
+      }
+      if (!items.length) {
+        toast('There are no pages to save. Restore a page or add a file.');
+        return;
+      }
+      const wanted = container.querySelector('.range').value.trim();
+      if (wanted) {
+        const range = parseRange(wanted, items.length);
+        if (range.error) {
+          toast(range.error);
+          return;
+        }
+        items = range.pages.map((n) => items[n]);
+      }
+
+      const sources = new Map();
+      async function addItem(doc, { file, entry }) {
+        if (entry) {
+          if (!sources.has(file)) sources.set(file, await PDFDocument.load(file.bytes));
+          const [page] = await doc.copyPages(sources.get(file), [entry.src]);
+          page.setRotation(degrees((((page.getRotation().angle + file.rotation + entry.rotation) % 360) + 360) % 360));
+          doc.addPage(page);
         } else {
-          const image = file.type === 'image/png' ? await output.embedPng(file.bytes) : await output.embedJpg(file.bytes);
-          const page = output.addPage(useA4 ? A4 : [image.width, image.height]);
+          const image = file.type === 'image/png' ? await doc.embedPng(file.bytes) : await doc.embedJpg(file.bytes);
+          const page = doc.addPage(useA4 ? A4 : [image.width, image.height]);
           const scale = Math.min(page.getWidth() / image.width, page.getHeight() / image.height);
           const width = image.width * scale;
           const height = image.height * scale;
@@ -304,31 +374,59 @@ export function createPdfEditor(container, actions, toast) {
           page.setRotation(degrees(file.rotation));
         }
       }
-
-      if (!output.getPageCount()) {
-        toast('There are no pages to save. Restore a page or add a file.');
-        draw();
-        return;
+      const numbered = container.querySelector('.numbers').checked;
+      async function build(group, firstNumber) {
+        const doc = await PDFDocument.create();
+        for (const item of group) await addItem(doc, item);
+        if (numbered) {
+          const font = await doc.embedFont(StandardFonts.Helvetica);
+          // Note: on rotated pages the number turns with the page
+          doc.getPages().forEach((page, i) => page.drawText(String(firstNumber + i), { x: page.getWidth() / 2, y: 18, size: 11, font }));
+        }
+        let bytes = await doc.save();
+        if (level !== 'off') {
+          const smaller = await compressBytes(bytes, level, (n, total) => {
+            mergeButton.textContent = `Making smaller... page ${n} of ${total}`;
+          });
+          if (smaller.length < bytes.length) bytes = smaller;
+          else compressSkipped = true;
+        }
+        return bytes;
       }
+      let compressSkipped = false;
 
-      if (container.querySelector('.numbers').checked) {
-        const font = await output.embedFont(StandardFonts.Helvetica);
-        // Note: on rotated pages the number turns with the page
-        output.getPages().forEach((page, i) => page.drawText(String(i + 1), { x: page.getWidth() / 2, y: 18, size: 11, font }));
+      const name = (container.querySelector('.name').value.trim() || 'merged_document').replace(/\.pdf$/i, '').replace(/[^\p{L}\p{N} _-]/gu, '') || 'document';
+      const save = (blob, fileName) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      };
+
+      let message;
+      if (separate) {
+        const { zipSync } = await import('fflate');
+        const entries = {};
+        const width = String(items.length).length;
+        for (let i = 0; i < items.length; i++) {
+          mergeButton.textContent = `Saving page ${i + 1} of ${items.length}...`;
+          entries[`${name}_page_${String(i + 1).padStart(width, '0')}.pdf`] = await build([items[i]], i + 1);
+        }
+        save(new Blob([zipSync(entries, { level: 0 })], { type: 'application/zip' }), `${name}_pages.zip`);
+        message = `ZIP downloaded with ${items.length} separate PDFs.`;
+      } else {
+        const bytes = await build(items, 1);
+        save(new Blob([bytes], { type: 'application/pdf' }), `${name}.pdf`);
+        message = `PDF downloaded with ${items.length} page${items.length === 1 ? '' : 's'} (${(bytes.length / 1024 / 1024).toFixed(2)} MB).`;
       }
-
-      const blob = new Blob([await output.save()], { type: 'application/pdf' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      const name = container.querySelector('.name').value.trim() || 'merged_document';
-      link.download = name.toLowerCase().endsWith('.pdf') ? name : name + '.pdf';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-      toast(`PDF downloaded with ${output.getPageCount()} pages.`);
+      toast(compressSkipped ? `${message} The file was already small, so it was not made smaller.` : message);
     } catch {
       toast('Could not create the PDF. Remove the last added file and try again.');
+    } finally {
+      mergeButton.innerHTML = label;
+      draw();
     }
-    draw();
   }
 
   actions.addEventListener('click', (event) => {
@@ -344,5 +442,8 @@ export function createPdfEditor(container, actions, toast) {
     if (event.dataTransfer.files.length) addFiles([...event.dataTransfer.files]);
   });
   mergeButton.addEventListener('click', merge);
+  container.querySelector('.compress').addEventListener('change', (event) => {
+    container.querySelector('.compress-note').hidden = event.target.value === 'off';
+  });
   draw();
 }
